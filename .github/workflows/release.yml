@@ -6,8 +6,14 @@ name: Release
 # run (tools/release_check.sh), and the Release check on the pull request.
 #
 # Re-running on a commit to main that did not change the version is harmless — the
-# workflow notices the version is already on nuget.org and skips the push rather
-# than failing, because a version on nuget.org can never be replaced.
+# workflow notices every package of that version is already on nuget.org and skips
+# the push rather than failing, because a version on nuget.org can never be
+# replaced. A run that published only some packages is completed by a re-run: the
+# check is per package, and every push uses --skip-duplicate.
+#
+# The package list is whatever `dotnet pack` produced — never a hard-coded list, so
+# a new src/ project is published without touching this file. (A hard-coded list
+# once left Inverge.Nexus.Telescope unpublished for several releases.)
 on:
   push:
     branches: [main]
@@ -78,21 +84,6 @@ jobs:
           esac
           echo "Releasing $VERSION"
 
-      - name: Has this version already been published?
-        id: published
-        run: |
-          VERSION='${{ steps.version.outputs.version }}'
-          # The flat container lists every published version of a package id.
-          LOWER=$(echo "$VERSION" | tr '[:upper:]' '[:lower:]')
-          BODY=$(curl -fsSL "https://api.nuget.org/v3-flatcontainer/inverge.nexus/index.json" || echo '{"versions":[]}')
-          if echo "$BODY" | grep -q "\"$LOWER\""; then
-            echo "already=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::Inverge.Nexus $VERSION is already on nuget.org — skipping the publish."
-            echo "A published version can never be replaced. Bump the version on dev to release again."
-          else
-            echo "already=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Restore
         run: dotnet restore
 
@@ -121,7 +112,35 @@ jobs:
             artifacts/*.snupkg
           if-no-files-found: error
 
-      # Inverge.Nexus goes first and alone: the other three depend on it, and a
+      - name: Is every package of this version already published?
+        id: published
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # The flat container lists every published version of a package id.
+          LOWER=$(echo "$VERSION" | tr '[:upper:]' '[:lower:]')
+          MISSING=""
+          for f in artifacts/*."$VERSION".nupkg; do
+            ID=$(basename "$f" ".$VERSION.nupkg")
+            ID_LOWER=$(echo "$ID" | tr '[:upper:]' '[:lower:]')
+            BODY=$(curl -fsSL "https://api.nuget.org/v3-flatcontainer/$ID_LOWER/index.json" || echo '{"versions":[]}')
+            if echo "$BODY" | grep -q "\"$LOWER\""; then
+              echo "$ID $VERSION — already on nuget.org"
+            else
+              echo "$ID $VERSION — not published yet"
+              MISSING="$MISSING $ID"
+            fi
+          done
+          if [ -z "$MISSING" ]; then
+            echo "already=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Every package of $VERSION is already on nuget.org — skipping the publish."
+            echo "A published version can never be replaced. Bump the version on dev to release again."
+          else
+            echo "already=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::To publish:$MISSING"
+          fi
+
+      # Inverge.Nexus goes first and alone: every other package depends on it, and a
       # dependent published before its dependency is indexed is briefly
       # uninstallable for anyone who happens to try.
       - name: Push Inverge.Nexus
@@ -152,14 +171,17 @@ jobs:
           # validation queue is not a release failure.
           echo "::warning::Still not indexed after 5 minutes; publishing the dependents anyway."
 
+      # Every package dotnet pack produced except the core one, pushed before any
+      # symbols: nuget.org rejects a .snupkg whose package is not there yet (404).
       - name: Push the integration packages
         if: steps.published.outputs.already == 'false'
         env:
           NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          for p in Extensions.Logging AspNetCore Realtime; do
-            dotnet nuget push "artifacts/Inverge.Nexus.$p.$VERSION.nupkg" \
+          for f in artifacts/*."$VERSION".nupkg; do
+            [ "$f" = "artifacts/Inverge.Nexus.$VERSION.nupkg" ] && continue
+            dotnet nuget push "$f" \
               --source https://api.nuget.org/v3/index.json \
               --api-key "$NUGET_API_KEY" --skip-duplicate
           done
@@ -202,8 +224,8 @@ jobs:
             printf 'Published to nuget.org.\n\n'
             printf '| Package | Install |\n'
             printf '|---|---|\n'
-            for p in "Inverge.Nexus" "Inverge.Nexus.Extensions.Logging" \
-                     "Inverge.Nexus.AspNetCore" "Inverge.Nexus.Realtime"; do
+            for f in artifacts/*."$VERSION".nupkg; do
+              p=$(basename "$f" ".$VERSION.nupkg")
               printf '| `%s` | `dotnet add package %s --version %s` |\n' "$p" "$p" "$VERSION"
             done
             printf '\nSee [CHANGELOG.md](https://github.com/Inverge-team/nexus-dotnet/blob/main/CHANGELOG.md).\n'

@@ -154,6 +154,7 @@ public sealed class NexusClient : INexusClient
         Shield = new ShieldResource(this);
         Messaging = new MessagingResource(this);
         PushAuth = new PushAuthResource(this);
+        LiveChat = new LiveChatResource(this);
     }
 
     /// <inheritdoc />
@@ -199,6 +200,13 @@ public sealed class NexusClient : INexusClient
     /// Push Authentication server access in the console.
     /// </summary>
     public PushAuthResource PushAuth { get; }
+
+    /// <summary>
+    /// Live Chat — signed-in identities and the website widget for your users, and (with an
+    /// API key granted Live Chat server access) sessions, conversations between users, system
+    /// messages, sign-out and erasure. See <see cref="LiveChatResource"/>.
+    /// </summary>
+    public LiveChatResource LiveChat { get; }
 
     /// <inheritdoc />
     public SurveysResource Surveys { get; }

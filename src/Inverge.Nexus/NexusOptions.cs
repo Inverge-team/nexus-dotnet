@@ -71,6 +71,18 @@ public sealed class NexusOptions
     /// <summary>Default <c>release</c> for telemetry that does not set one.</summary>
     public string? Release { get; set; }
 
+    /// <summary>
+    /// Live Chat: signs your users' ids so the chat knows who is signed in (Live Chat →
+    /// Security &amp; apps). Server-side only. <c>NEXUS_LIVE_CHAT_IDENTITY_SECRET</c>.
+    /// </summary>
+    public string? LiveChatIdentitySecret { get; set; }
+
+    /// <summary>
+    /// Live Chat: an API key granted "Live Chat — server access", when it isn't
+    /// <see cref="ApiKey"/>. Server keys only. <c>NEXUS_LIVE_CHAT_SERVER_KEY</c>.
+    /// </summary>
+    public string? LiveChatServerKey { get; set; }
+
     /// <summary>Default <c>osType</c> for telemetry that does not set one.</summary>
     public string? OsType { get; set; }
 
@@ -215,6 +227,8 @@ public sealed class NexusOptions
             [nameof(MaxQueue)] = "NEXUS_MAX_QUEUE",
             [nameof(Silent)] = "NEXUS_SILENT",
             [nameof(Debug)] = "NEXUS_DEBUG",
+            [nameof(LiveChatIdentitySecret)] = "NEXUS_LIVE_CHAT_IDENTITY_SECRET",
+            [nameof(LiveChatServerKey)] = "NEXUS_LIVE_CHAT_SERVER_KEY",
         };
 
     /// <summary>
@@ -249,6 +263,8 @@ public sealed class NexusOptions
         Assign(read("NEXUS_APP_VERSION"), value => AppVersion = value);
         Assign(read("NEXUS_RELEASE"), value => Release = value);
         Assign(read("NEXUS_USER_AGENT"), value => UserAgent = value);
+        Assign(read("NEXUS_LIVE_CHAT_IDENTITY_SECRET"), value => LiveChatIdentitySecret = value);
+        Assign(read("NEXUS_LIVE_CHAT_SERVER_KEY"), value => LiveChatServerKey = value);
 
         AssignSeconds(read("NEXUS_TIMEOUT"), value => Timeout = value);
         AssignSeconds(read("NEXUS_FLUSH_INTERVAL"), value => FlushInterval = value);
@@ -335,6 +351,8 @@ public sealed class NexusOptions
             RetryBackoff = RetryBackoff,
             AppVersion = AppVersion,
             Release = Release,
+            LiveChatIdentitySecret = LiveChatIdentitySecret,
+            LiveChatServerKey = LiveChatServerKey,
             OsType = OsType,
             OsVersion = OsVersion,
             Batch = Batch,

@@ -30,6 +30,8 @@ internal static class NexusOptionsBinder
         String(section, "RealtimeUrl", value => options.RealtimeUrl = value);
         String(section, "AppVersion", value => options.AppVersion = value);
         String(section, "Release", value => options.Release = value);
+        String(section, "LiveChatIdentitySecret", value => options.LiveChatIdentitySecret = value);
+        String(section, "LiveChatServerKey", value => options.LiveChatServerKey = value);
         String(section, "OsType", value => options.OsType = value);
         String(section, "OsVersion", value => options.OsVersion = value);
         String(section, "UserAgent", value => options.UserAgent = value);

@@ -1,0 +1,26 @@
+name: Release check
+
+# On every pull request into main: merging it must publish what it changes.
+# Fails when the package (src/, Directory.*.props) changed but the version did
+# not (compared with main), or when the new version's CHANGELOG section is
+# missing / still "[Unreleased]". Fix: `tools/release.sh rc|patch|minor|major`
+# on dev, commit, push. Docs / CI / test-only pull requests pass.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Version bumped for the changes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Would merging this publish what it changes?
+        run: tools/release_check.sh HEAD --base "origin/${{ github.base_ref }}"

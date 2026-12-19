@@ -1,7 +1,9 @@
 name: Release
 
 # Merging dev into main publishes whatever version Directory.Build.props declares.
-# The release ritual is therefore: bump the version on dev, merge to main.
+# The release ritual is therefore: bump the version on dev, merge to main —
+# `tools/release.sh rc|patch|minor|major`. Package changes WITHOUT a bump fail the
+# run (tools/release_check.sh), and the Release check on the pull request.
 #
 # Re-running on a commit to main that did not change the version is harmless — the
 # workflow notices the version is already on nuget.org and skips the push rather
@@ -34,6 +36,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0        # tags, and a real commit for Source Link
+
+      # FAILS (red) when the package changed but the version wasn't bumped — a
+      # merge used to finish green with "already on nuget.org — skipping the
+      # publish" and publish nothing. See tools/release_check.sh.
+      - name: Would this merge publish what it changes?
+        run: tools/release_check.sh "$GITHUB_SHA"
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4

@@ -4,8 +4,7 @@ All notable changes to the Nexus .NET SDK are documented here. The format follow
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
-## [Unreleased]
-
+## [1.0.0-rc.14] — 2026-12-19
 ### Added — Live Chat
 - `client.LiveChat`: `UserHash` / `Identity` for signed-in users,
   `WidgetScript` (the website widget's embed code, every value escaped), and —

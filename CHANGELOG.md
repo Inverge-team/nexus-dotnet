@@ -4,6 +4,23 @@ All notable changes to the Nexus .NET SDK are documented here. The format follow
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added — Live Chat
+- `client.LiveChat`: `UserHash` / `Identity` for signed-in users,
+  `WidgetScript` (the website widget's embed code, every value escaped), and —
+  with an API key granted Live Chat server access — `SessionAsync`,
+  `CreateThreadAsync` / `DirectAsync`, `GetThreadAsync`, `EventsAsync`,
+  `AddMemberAsync` / `RemoveMemberAsync`, `PostAsync` (retry-safe client id),
+  `LogoutAsync`, `EraseAsync`; `Using(identitySecret, serverKey)`.
+  `NexusOptions.LiveChatIdentitySecret` / `LiveChatServerKey`
+  (`NEXUS_LIVE_CHAT_IDENTITY_SECRET` / `NEXUS_LIVE_CHAT_SERVER_KEY`, or the
+  `Nexus` configuration section). `LiveChatResource.VerifyWebhook`.
+- ASP.NET Core: `AddNexusLiveChat(...)`, the `<nexus-live-chat />` tag helper
+  (signed in as the current user), `MapNexusLiveChatWebhook(...)` and
+  `NexusLiveChatWebhook.VerifyAsync(request)` (signature, window, replays).
+- `NEXUS_LIVE_CHAT_ENABLED` switch (`NexusServices.LiveChat`).
+
 ## [1.0.0-rc.13] — 2026-11-23
 
 ### Added — Messaging forwards your end user's IP

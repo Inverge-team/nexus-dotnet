@@ -85,6 +85,9 @@ public static class NexusServices
     /// <summary>Push Authentication — push + silent device approval.</summary>
     public const string PushAuth = "push_auth";
 
+    /// <summary>Live Chat — server calls (sessions, conversations between users, erasure).</summary>
+    public const string LiveChat = "live_chat";
+
     /// <summary>The master switch: <c>NEXUS_ENABLED</c>.</summary>
     public const string AllEnvironmentVariable = "NEXUS_ENABLED";
 
@@ -111,6 +114,7 @@ public static class NexusServices
             [DocStore] = "NEXUS_DOCSTORE_ENABLED",
             [Messaging] = "NEXUS_MESSAGING_ENABLED",
             [PushAuth] = "NEXUS_PUSH_AUTH_ENABLED",
+            [LiveChat] = "NEXUS_LIVE_CHAT_ENABLED",
         };
 
     // The other Nexus SDKs' spellings, so one shared config can drive any of them.
@@ -119,6 +123,7 @@ public static class NexusServices
         ["remoteConfig"] = RemoteConfig,
         ["inApp"] = InApp,
         ["liveActivities"] = LiveActivities,
+        ["liveChat"] = LiveChat,
     };
 
     private static readonly string[] OffValues = { "false", "0", "off", "no" };
@@ -145,6 +150,7 @@ public static class NexusServices
         ["docstore"] = DocStore,
         ["messaging"] = Messaging,
         ["push-auth"] = PushAuth,
+        ["livechat"] = LiveChat,
     };
 
     /// <summary>The canonical service name (accepts <c>liveActivities</c> etc.), or null if unknown.</summary>
